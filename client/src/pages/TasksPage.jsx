@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowDown, ArrowUp, Plus } from 'lucide-react';
+import { ArrowDown, ArrowUp, Plus, RefreshCw } from 'lucide-react';
 import {
   createTask,
   deleteTask,
@@ -12,6 +12,9 @@ import TaskList from '../components/tasks/TaskList.jsx';
 import { taskFormValues, validateTaskForm } from '../components/tasks/TaskForm.jsx';
 import TaskModal from '../components/tasks/TaskModal.jsx';
 import ClearFilterButton from '../components/tasks/ClearFilterButton.jsx';
+import Toast from '../components/ui/Toast.jsx';
+import StatePanel from '../components/ui/StatePanel.jsx';
+import ConfirmationDialog from '../components/ui/ConfirmationDialog.jsx';
 
 function notifyTaskMutation() {
   window.dispatchEvent(new Event('taskflow:tasks-changed'));
@@ -148,6 +151,11 @@ export default function TasksPage({ statusView = '', categoryView = '' }) {
   const [activeAction, setActiveAction] = useState('');
   const [message, setMessage] = useState('');
   const [deleteCandidate, setDeleteCandidate] = useState(null);
+  const [toast, setToast] = useState(null);
+
+  function showToast(type, toastMessage) {
+    setToast({ type, message: toastMessage });
+  }
 
   async function refreshTasks(filters = { search, status: statusFilter, priority: priorityFilter, category: categoryFilter, dueFrom: dueFromFilter, dueTo: dueToFilter, sortBy, sortOrder }) {
     setIsLoading(true);
@@ -198,12 +206,15 @@ export default function TasksPage({ statusView = '', categoryView = '' }) {
       if (editingTask) await updateTask(editingTask._id, payload);
       else await createTask(payload);
       notifyTaskMutation();
+      showToast('success', editingTask ? 'Task updated successfully.' : 'Task created successfully.');
       setEditingTask(null);
       setIsTaskModalOpen(false);
       setFormValue(taskFormValuesForView(categoryView));
       await refreshTasks();
     } catch (error) {
-      setMessage(apiErrorMessage(error, editingTask ? 'Unable to update the task.' : 'Unable to create the task.'));
+      const errorMessage = apiErrorMessage(error, editingTask ? 'Unable to update the task.' : 'Unable to create the task.');
+      setMessage(errorMessage);
+      showToast('error', errorMessage);
     } finally {
       setActiveAction('');
     }
@@ -236,11 +247,15 @@ export default function TasksPage({ statusView = '', categoryView = '' }) {
   async function handleStatusChange(task) {
     setActiveAction(`status:${task._id}`);
     try {
-      await updateTaskStatus(task._id, task.status === 'completed' ? 'pending' : 'completed');
+      const nextStatus = task.status === 'completed' ? 'pending' : 'completed';
+      await updateTaskStatus(task._id, nextStatus);
       notifyTaskMutation();
+      showToast('success', nextStatus === 'completed' ? 'Task marked as completed.' : 'Task reopened successfully.');
       await refreshTasks();
     } catch (error) {
-      setMessage(apiErrorMessage(error, 'Unable to update the task status.'));
+      const errorMessage = apiErrorMessage(error, 'Unable to update the task status.');
+      setMessage(errorMessage);
+      showToast('error', errorMessage);
     } finally {
       setActiveAction('');
     }
@@ -251,9 +266,12 @@ export default function TasksPage({ statusView = '', categoryView = '' }) {
     try {
       await deleteTask(taskId);
       notifyTaskMutation();
+      showToast('success', 'Task moved to Recently Deleted.');
       await refreshTasks();
     } catch (error) {
-      setMessage(apiErrorMessage(error, 'Unable to move the task to Trash.'));
+      const errorMessage = apiErrorMessage(error, 'Unable to move the task to Trash.');
+      setMessage(errorMessage);
+      showToast('error', errorMessage);
     } finally {
       setActiveAction('');
       setDeleteCandidate(null);
@@ -292,7 +310,7 @@ export default function TasksPage({ statusView = '', categoryView = '' }) {
         <h1 id="tasks-title" className="text-2xl font-semibold tracking-tight">
           {categoryView ? `${categoryView} tasks` : statusView ? `${statusView[0].toUpperCase()}${statusView.slice(1)} tasks` : 'Tasks'}
         </h1>
-        <button type="button" onClick={handleNewTask} className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-slate-700">
+        <button type="button" onClick={handleNewTask} className="tf-button tf-button-primary shrink-0">
           <Plus size={16} aria-hidden="true" />
           New Task
         </button>
@@ -345,7 +363,7 @@ export default function TasksPage({ statusView = '', categoryView = '' }) {
 
       <div className="flex flex-wrap items-end justify-between gap-4">
         <GroupControl value={groupBy} onChange={setGroupBy} onClear={() => setGroupBy('')} />
-        <button type="button" onClick={handleClearFilters} className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:border-slate-400 hover:bg-slate-50">
+        <button type="button" onClick={handleClearFilters} className="tf-button tf-button-secondary py-1.5">
           Clear All Filters
         </button>
       </div>
@@ -357,6 +375,7 @@ export default function TasksPage({ statusView = '', categoryView = '' }) {
       )}
 
       {message && <p role="alert" className="text-sm text-rose-700">{message}</p>}
+      <Toast toast={toast} onDismiss={() => setToast(null)} />
       {isTaskModalOpen && (
         <TaskModal
           value={formValue}
@@ -368,24 +387,13 @@ export default function TasksPage({ statusView = '', categoryView = '' }) {
           onClose={handleCloseTaskModal}
         />
       )}
-      {deleteCandidate && (
-        <div className="fixed inset-0 z-10 flex items-center justify-center bg-slate-900/40 p-6" role="presentation">
-          <div role="dialog" aria-modal="true" aria-labelledby="delete-dialog-title" className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-            <h2 id="delete-dialog-title" className="text-lg font-semibold">Move task to Recently Deleted?</h2>
-            <p className="mt-2 text-sm text-slate-600">You can restore this task later from Recently Deleted.</p>
-            <div className="mt-6 flex justify-end gap-3">
-              <button type="button" onClick={() => setDeleteCandidate(null)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium">Cancel</button>
-              <button type="button" onClick={() => handleDelete(deleteCandidate)} className="rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700">Move to Recently Deleted</button>
-            </div>
-          </div>
-        </div>
-      )}
+      {deleteCandidate && <ConfirmationDialog title="Move task to Recently Deleted?" message="You can restore this task later from Recently Deleted." confirmLabel="Move to Recently Deleted" busy={Boolean(activeAction)} onConfirm={() => handleDelete(deleteCandidate)} onCancel={() => setDeleteCandidate(null)} />}
       {isLoading ? (
-        <div role="status" aria-live="polite" className="rounded-2xl border border-slate-200 bg-white p-8 text-slate-600">Loading tasks...</div>
+        <StatePanel kind="loading" title="Loading tasks..." message="Fetching your latest task list." />
       ) : loadError ? (
         <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-8 text-rose-800">
           <p>{loadError}</p>
-          <button type="button" onClick={refreshTasks} className="mt-4 rounded-lg border border-rose-300 px-3 py-2 text-sm font-medium">Try again</button>
+          <button type="button" onClick={refreshTasks} className="tf-button tf-button-secondary mt-4 border-rose-300"><RefreshCw size={15} aria-hidden="true" /> Try again</button>
         </div>
       ) : (
         <TaskList

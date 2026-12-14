@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import { RefreshCw } from 'lucide-react';
 import { apiErrorMessage } from '../services/api.js';
 import { getDashboardAnalytics } from '../services/taskService.js';
+import StatePanel from '../components/ui/StatePanel.jsx';
 
 export default function DashboardPage() {
   const [analytics, setAnalytics] = useState(null);
@@ -34,11 +36,11 @@ export default function DashboardPage() {
         <p className="mt-2 text-slate-600">A live overview of your active tasks.</p>
       </div>
       {isLoading ? (
-        <div role="status" aria-live="polite" className="rounded-2xl border border-slate-200 bg-white p-8 text-slate-600">Loading dashboard...</div>
+        <StatePanel kind="loading" title="Loading dashboard..." message="Preparing your task overview." />
       ) : error ? (
         <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-8 text-rose-800">
           <p>{error}</p>
-          <button type="button" onClick={loadDashboard} className="mt-4 rounded-lg border border-rose-300 px-3 py-2 text-sm font-medium">Try again</button>
+          <button type="button" onClick={loadDashboard} className="tf-button tf-button-secondary mt-4 border-rose-300"><RefreshCw size={15} aria-hidden="true" /> Try again</button>
         </div>
       ) : (
         <>

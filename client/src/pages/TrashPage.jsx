@@ -3,6 +3,9 @@ import { ArrowDown, ArrowUp, RotateCcw, Trash2 } from 'lucide-react';
 import { apiErrorMessage } from '../services/api.js';
 import { listDeletedTasks, permanentlyDeleteTask, restoreTask } from '../services/taskService.js';
 import ClearFilterButton from '../components/tasks/ClearFilterButton.jsx';
+import Toast from '../components/ui/Toast.jsx';
+import StatePanel from '../components/ui/StatePanel.jsx';
+import ConfirmationDialog from '../components/ui/ConfirmationDialog.jsx';
 
 const filterGroups = [
   { label: 'Status', options: [{ label: 'Pending', value: 'pending' }, { label: 'Completed', value: 'completed' }] },
@@ -75,7 +78,7 @@ function sortDeletedTasks(tasks, sortBy, sortOrder) {
 
 function TaskCard({ task, activeAction, onRestore, onPermanentDelete }) {
   return (
-    <li className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <li className="tf-card p-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <h3 className="line-clamp-2 break-words font-medium text-slate-900">{task.title}</h3>
@@ -89,11 +92,11 @@ function TaskCard({ task, activeAction, onRestore, onPermanentDelete }) {
           </div>
         </div>
         <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:justify-end">
-          <button type="button" disabled={Boolean(activeAction)} onClick={() => onRestore(task._id)} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 sm:flex-none">
+          <button type="button" disabled={Boolean(activeAction)} onClick={() => onRestore(task._id)} className="tf-button tf-button-secondary flex-1 sm:flex-none">
             <RotateCcw size={15} aria-hidden="true" />
             {activeAction === `restore:${task._id}` ? 'Restoring...' : 'Restore'}
           </button>
-          <button type="button" disabled={Boolean(activeAction)} onClick={() => onPermanentDelete(task)} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-rose-200 px-3 py-2 text-sm font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-50 sm:flex-none">
+          <button type="button" disabled={Boolean(activeAction)} onClick={() => onPermanentDelete(task)} className="tf-button tf-button-danger flex-1 sm:flex-none">
             <Trash2 size={15} aria-hidden="true" />
             Delete permanently
           </button>
@@ -119,6 +122,11 @@ export default function TrashPage() {
   const [message, setMessage] = useState('');
   const [activeAction, setActiveAction] = useState('');
   const [permanentCandidate, setPermanentCandidate] = useState(null);
+  const [toast, setToast] = useState(null);
+
+  function showToast(type, toastMessage) {
+    setToast({ type, message: toastMessage });
+  }
 
   async function loadTrash() {
     setIsLoading(true);
@@ -167,9 +175,12 @@ export default function TrashPage() {
       await restoreTask(taskId);
       setDeletedTasks((tasks) => tasks.filter((task) => task._id !== taskId));
       setMessage('Task restored successfully.');
+      showToast('success', 'Task restored successfully.');
       window.dispatchEvent(new Event('taskflow:tasks-changed'));
     } catch (requestError) {
-      setMessage(apiErrorMessage(requestError, 'Unable to restore the task.'));
+      const errorMessage = apiErrorMessage(requestError, 'Unable to restore the task.');
+      setMessage(errorMessage);
+      showToast('error', errorMessage);
     } finally { setActiveAction(''); }
   }
 
@@ -181,9 +192,12 @@ export default function TrashPage() {
       await permanentlyDeleteTask(taskId);
       setDeletedTasks((tasks) => tasks.filter((task) => task._id !== taskId));
       setMessage('Task permanently deleted.');
+      showToast('success', 'Task permanently deleted.');
       setPermanentCandidate(null);
     } catch (requestError) {
-      setMessage(apiErrorMessage(requestError, 'Unable to permanently delete the task.'));
+      const errorMessage = apiErrorMessage(requestError, 'Unable to permanently delete the task.');
+      setMessage(errorMessage);
+      showToast('error', errorMessage);
     } finally { setActiveAction(''); }
   }
 
@@ -211,12 +225,13 @@ export default function TrashPage() {
         <button type="button" onClick={clearAll} className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Clear All Filters</button>
       </div>
       {message && <p role="status" className="text-sm text-emerald-700">{message}</p>}
-      {isLoading ? <div role="status" className="rounded-2xl border border-slate-200 bg-white p-8 text-slate-600">Loading Recently Deleted...</div>
+      <Toast toast={toast} onDismiss={() => setToast(null)} />
+      {isLoading ? <StatePanel kind="loading" title="Loading Recently Deleted..." message="Fetching deleted tasks." />
         : error ? <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-8 text-rose-800"><p>{error}</p><button type="button" onClick={loadTrash} className="mt-4 rounded-lg border border-rose-300 px-3 py-2 text-sm font-medium">Try again</button></div>
-          : deletedTasks.length === 0 ? <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-600"><p className="font-medium text-slate-900">Recently Deleted is empty</p><p className="mt-2">Deleted tasks will appear here.</p></div>
-            : visibleTasks.length === 0 ? <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-600"><p className="font-medium text-slate-900">No deleted tasks match</p><p className="mt-2">{hasCriteria ? 'Try adjusting or clearing your filters.' : 'No deleted tasks are available.'}</p></div>
+          : deletedTasks.length === 0 ? <StatePanel title="Recently Deleted is empty" message="Deleted tasks will appear here." />
+            : visibleTasks.length === 0 ? <StatePanel kind="no-results" title="No deleted tasks match" message={hasCriteria ? 'Try adjusting or clearing your filters.' : 'No deleted tasks are available.'} />
               : <div className="space-y-6">{groups.map((group) => <section key={group.key} aria-labelledby={`trash-group-${group.key}`}><h2 id={`trash-group-${group.key}`} className={group.label ? 'mb-3 text-lg font-semibold' : 'sr-only'}>{group.label || 'Deleted tasks'}</h2><ul aria-label={`${group.label || 'Deleted'} tasks`} className="grid gap-3">{group.tasks.map((task) => <TaskCard key={task._id} task={task} activeAction={activeAction} onRestore={handleRestore} onPermanentDelete={setPermanentCandidate} />)}</ul></section>)}</div>}
-      {permanentCandidate && <div className="fixed inset-0 z-20 flex items-center justify-center bg-slate-900/50 p-6" role="presentation"><div role="dialog" aria-modal="true" aria-labelledby="permanent-delete-title" className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"><h2 id="permanent-delete-title" className="text-lg font-semibold">Delete permanently?</h2><p className="mt-2 text-sm text-slate-600">This action cannot be undone and will permanently remove “{permanentCandidate.title}”.</p><div className="mt-6 flex justify-end gap-3"><button type="button" onClick={() => setPermanentCandidate(null)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium">Cancel</button><button type="button" onClick={handlePermanentDelete} className="rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white">Delete permanently</button></div></div></div>}
+      {permanentCandidate && <ConfirmationDialog title="Delete permanently?" message={`This action cannot be undone and will permanently remove “${permanentCandidate.title}”.`} confirmLabel="Delete permanently" busy={Boolean(activeAction)} onConfirm={handlePermanentDelete} onCancel={() => setPermanentCandidate(null)} />}
     </section>
   );
 }

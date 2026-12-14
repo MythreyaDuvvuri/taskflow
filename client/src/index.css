@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./styles/theme.css";
 
 @layer base {
   html {
@@ -22,5 +23,56 @@
   select:focus-visible,
   textarea:focus-visible {
     @apply outline-2 outline-offset-2 outline-slate-500;
+  }
+}
+
+@layer components {
+  .tf-card {
+    @apply rounded-2xl border border-slate-200 bg-white shadow-sm;
+    transition: box-shadow 160ms ease, transform 160ms ease;
+  }
+
+  .tf-button {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50;
+    transition-duration: 160ms;
+    transition-timing-function: ease;
+  }
+
+  .tf-button:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tf-card,
+    .tf-button,
+    .tf-dialog-panel {
+      transition: none;
+      animation: none;
+    }
+
+    .tf-button:hover:not(:disabled) {
+      transform: none;
+    }
+  }
+
+  .tf-button-primary {
+    @apply bg-slate-900 text-white shadow-sm hover:bg-slate-700;
+  }
+
+  .tf-button-secondary {
+    @apply border border-slate-300 text-slate-700 hover:bg-slate-50;
+  }
+
+  .tf-button-danger {
+    @apply border border-rose-200 text-rose-700 hover:bg-rose-50;
+  }
+
+  .tf-dialog-panel {
+    animation: tf-dialog-in 160ms ease-out;
+  }
+
+  @keyframes tf-dialog-in {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
   }
 }

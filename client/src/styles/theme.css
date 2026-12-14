@@ -1,0 +1,47 @@
+:root {
+  --taskflow-brand-50: #eef2ff;
+  --taskflow-brand-100: #e0e7ff;
+  --taskflow-brand-500: #6366f1;
+  --taskflow-brand-600: #4f46e5;
+  --taskflow-brand-700: #4338ca;
+  --taskflow-neutral-50: #f8fafc;
+  --taskflow-neutral-100: #f1f5f9;
+  --taskflow-neutral-200: #e2e8f0;
+  --taskflow-neutral-500: #64748b;
+  --taskflow-neutral-700: #334155;
+  --taskflow-neutral-900: #0f172a;
+  --taskflow-status-pending-bg: #fffbeb;
+  --taskflow-status-pending-fg: #92400e;
+  --taskflow-status-completed-bg: #f0fdf4;
+  --taskflow-status-completed-fg: #166534;
+  --taskflow-priority-low-bg: #f0fdf4;
+  --taskflow-priority-low-fg: #166534;
+  --taskflow-priority-medium-bg: #fffbeb;
+  --taskflow-priority-medium-fg: #92400e;
+  --taskflow-priority-high-bg: #fef2f2;
+  --taskflow-priority-high-fg: #991b1b;
+}
+
+@theme {
+  --color-brand-50: var(--taskflow-brand-50);
+  --color-brand-100: var(--taskflow-brand-100);
+  --color-brand-500: var(--taskflow-brand-500);
+  --color-brand-600: var(--taskflow-brand-600);
+  --color-brand-700: var(--taskflow-brand-700);
+  --color-neutral-50: var(--taskflow-neutral-50);
+  --color-neutral-100: var(--taskflow-neutral-100);
+  --color-neutral-200: var(--taskflow-neutral-200);
+  --color-neutral-500: var(--taskflow-neutral-500);
+  --color-neutral-700: var(--taskflow-neutral-700);
+  --color-neutral-900: var(--taskflow-neutral-900);
+  --color-status-pending-bg: var(--taskflow-status-pending-bg);
+  --color-status-pending-fg: var(--taskflow-status-pending-fg);
+  --color-status-completed-bg: var(--taskflow-status-completed-bg);
+  --color-status-completed-fg: var(--taskflow-status-completed-fg);
+  --color-priority-low-bg: var(--taskflow-priority-low-bg);
+  --color-priority-low-fg: var(--taskflow-priority-low-fg);
+  --color-priority-medium-bg: var(--taskflow-priority-medium-bg);
+  --color-priority-medium-fg: var(--taskflow-priority-medium-fg);
+  --color-priority-high-bg: var(--taskflow-priority-high-bg);
+  --color-priority-high-fg: var(--taskflow-priority-high-fg);
+}

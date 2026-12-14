@@ -1,3 +1,6 @@
+import { CheckCircle2, Pencil, Trash2 } from 'lucide-react';
+import StatePanel from '../ui/StatePanel.jsx';
+
 function formatDueDate(dueDate) {
   if (!dueDate) return 'No due date';
 
@@ -24,7 +27,7 @@ function groupedTasks(tasks, groupBy) {
 
 function TaskItem({ task, activeAction, onStatusChange, onDelete, onEdit }) {
   return (
-    <li className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md sm:flex-row sm:items-center sm:justify-between">
+    <li className="tf-card flex flex-col gap-4 p-5 transition-shadow hover:shadow-md sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
         <p className={task.status === 'completed' ? 'line-clamp-2 break-words text-slate-500 line-through' : 'line-clamp-2 break-words font-medium text-slate-900'}>
           {task.title}
@@ -38,14 +41,14 @@ function TaskItem({ task, activeAction, onStatusChange, onDelete, onEdit }) {
         </div>
       </div>
       <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:justify-end">
-        <button type="button" disabled={Boolean(activeAction)} onClick={() => onStatusChange(task)} className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none">
-          {activeAction === `status:${task._id}` ? 'Saving...' : task.status === 'completed' ? 'Reopen' : 'Complete'}
+        <button type="button" disabled={Boolean(activeAction)} onClick={() => onStatusChange(task)} className="tf-button tf-button-secondary min-w-0 flex-1 sm:flex-none">
+          {activeAction === `status:${task._id}` ? 'Saving...' : <><CheckCircle2 size={15} aria-hidden="true" /> {task.status === 'completed' ? 'Reopen' : 'Complete'}</>}
         </button>
-        <button type="button" disabled={Boolean(activeAction)} onClick={() => onEdit(task)} className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none">
-          Edit
+        <button type="button" disabled={Boolean(activeAction)} onClick={() => onEdit(task)} className="tf-button tf-button-secondary min-w-0 flex-1 sm:flex-none">
+          <Pencil size={15} aria-hidden="true" /> Edit
         </button>
-        <button type="button" disabled={Boolean(activeAction)} onClick={() => onDelete(task._id)} className="min-w-0 flex-1 rounded-lg border border-rose-200 px-3 py-2 text-sm text-rose-700 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none">
-          {activeAction === `delete:${task._id}` ? 'Moving...' : 'Delete'}
+        <button type="button" disabled={Boolean(activeAction)} onClick={() => onDelete(task._id)} className="tf-button tf-button-danger min-w-0 flex-1 sm:flex-none">
+          <Trash2 size={15} aria-hidden="true" /> {activeAction === `delete:${task._id}` ? 'Moving...' : 'Delete'}
         </button>
       </div>
     </li>
@@ -54,12 +57,7 @@ function TaskItem({ task, activeAction, onStatusChange, onDelete, onEdit }) {
 
 export default function TaskList({ tasks, emptyMessage = 'No tasks yet. Add your first task above.', groupBy = '', activeAction, onStatusChange, onDelete, onEdit }) {
   if (tasks.length === 0) {
-    return (
-      <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-600 sm:p-10">
-        <p className="font-medium text-slate-900">No tasks to show</p>
-        <p className="mt-2 break-words">{emptyMessage}</p>
-      </div>
-    );
+    return <StatePanel title="No tasks to show" message={emptyMessage} />;
   }
 
   const groups = groupedTasks(tasks, groupBy);
