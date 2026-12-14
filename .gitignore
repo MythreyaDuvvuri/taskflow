@@ -4,3 +4,9 @@ dist/
 .env.*
 !.env.example
 *.log
+build/
+coverage/
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.code0/
