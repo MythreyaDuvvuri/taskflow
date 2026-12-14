@@ -185,3 +185,32 @@ Through investigation with AI assistance, I identified an issue related to esbui
 The problem was resolved by switching the Vite configuration loader to runner by updating "scripts": {"build": "vite build --configLoader runner"} in client/package.json. I then reran the build command to verify that the issue was resolved.
 
 For a detailed record of my development process, see the [Development Log](docs/development-log.md)
+
+# 10. Limitations and Future Improvements
+
+The current version of TaskFlow focuses on core task management functionality. The following features and improvements have not yet been implemented:
+
+### 1. Authentication and Access Control
+
+The application currently does not have a login or registration system. All users access the same task database without individual accounts.
+
+JWT-based security authentication has not been implemented. Adding JWT-based authentication would allow users to securely log in and access protected API endpoints.
+
+MongoDB Atlas network access and server-side credentials need to be configured appropriately to support secure requests from a deployed application over the internet.
+
+### 2. User Preferences and Settings
+
+The Settings page is currently a placeholder and does not provide functional options.
+
+Browser-persistent preferences have not been implemented. Features such as theme selection, default sorting and grouping preferences, and other personalizations could be stored locally to improve the experience for power users. 
+
+### 3. Role-Based Task Assignment
+
+The application does not currently support assigning tasks between different users.
+
+A future implementation could introduce Admin and Employee roles where:
+    Admin can create, edit, delete and assign tasks to employees.
+    Employee can view assigned tasks and mark them as complete, but cannot modify them.
+
+This would require user accounts, role-based authorization, and task ownership/assignment relationships.
+
