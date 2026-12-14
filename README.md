@@ -135,16 +135,16 @@ http://localhost:5173
 # 7. Screenshots
 
 ### Dashboard
-![TaskFlow Dashboard](screenshots/dashboard.png)
+![TaskFlow Dashboard](screenshots/dashboard.PNG)
 
 ### Task Management
-![Task Management](screenshots/task_manager.png)
+![Task Management](screenshots/task_manager.PNG)
 
 ### Task Creation
-![Task Creation](screenshots/new_task.png)
+![Task Creation](screenshots/new_task.PNG)
 
 ### Trash Management
-![Trash Management](screenshots/trash.png)
+![Trash Management](screenshots/trash.PNG)
 
 # 8. AI development experience
 
